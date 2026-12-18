@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArchGenerate — Describe it. Watch it rise.</title>
+<meta name="description" content="ArchGenerate turns plain words into floor plans, a live 3D model, CAD drawings, cost estimates and photorealistic views of your future home. Powered by Google Gemini.">
+<meta name="theme-color" content="#070b18">
+<meta property="og:title" content="ArchGenerate — Describe it. Watch it rise.">
+<meta property="og:description" content="Chat your way to a full house design: plans, 3D, CAD, cost and realistic photos, all from one sentence.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://archgenerate.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="fx.css">
+<link rel="stylesheet" href="hero.css">
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="modern.css">
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body class="loading">
+
+<!-- ============ LOADER ============ -->
+<div id="loader" aria-hidden="true">
+  <svg viewBox="0 0 200 160" class="loader-house">
+    <path pathLength="1" d="M20 140 H180" />
+    <path pathLength="1" d="M40 140 V80 H130 V140" />
+    <path pathLength="1" d="M30 80 V40 H150 V80" />
+    <path pathLength="1" d="M24 40 H158" />
+    <path pathLength="1" d="M52 140 V100 H70 V140" />
+    <path pathLength="1" d="M84 98 H120 V124 H84 Z" />
+    <path pathLength="1" d="M42 52 H96 V70 H42 Z" />
+    <path pathLength="1" d="M108 52 H140 V70 H108 Z" />
+  </svg>
+  <div class="loader-meta"><span id="loader-pct">0</span><span>%</span> <em>drafting your home…</em></div>
+</div>
+
+<div class="intro" aria-hidden="true">
+  <p><span>Every home</span> <span>begins as</span> <span><em>a sentence.</em></span></p>
+  <small>ARCHGENERATE PRESENTS</small>
+  <button type="button" class="skip">SKIP ›</button>
+</div>
+<div class="letterbox top" aria-hidden="true"></div><div class="letterbox bottom" aria-hidden="true"></div>
+
+<div class="cursor" aria-hidden="true"><div class="cursor-dot"></div><div class="cursor-ring"></div></div>
+<div class="scroll-bar" aria-hidden="true"><span></span></div>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <a class="brand" href="#top" aria-label="ArchGenerate home">
+    <img src="assets/favicon.svg" alt="" width="28" height="28">
+    <span>Arch<b>Generate</b></span>
+  </a>
+  <nav class="nav-links">
+    <a href="#story">Story</a>
+    <a href="#capabilities">Capabilities</a>
+    <a href="#genai">GenAI</a>
+    <a href="#playground">Playground</a>
+    <a href="#start">Get started</a>
+  </nav>
+  <a class="btn btn-ghost magnetic gh-link" href="https://github.com/Subhagatoadak/ArchGenerate" target="_blank" rel="noopener">
+    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+    <span>GitHub</span><span class="star-count" hidden>★ <b></b></span>
+  </a>
+</header>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero">
+  <canvas id="hero-scene" aria-label="A modern two-storey house at dusk, slowly turning"></canvas>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <i class="crop tl" aria-hidden="true"></i><i class="crop tr" aria-hidden="true"></i><i class="crop bl" aria-hidden="true"></i><i class="crop br" aria-hidden="true"></i>
+
+  <div class="hero-meta" aria-hidden="true">
+    <span>FIG. 01 — RESIDENCE, BENGALURU</span>
+    <span class="hm-mid">12°58′N · 77°35′E</span>
+    <span>DUSK · <b class="hero-clock">18:42</b></span>
+  </div>
+
+  <div class="hero-content">
+    <p class="eyebrow"><span class="rule"></span>An AI architect · powered by Google Gemini</p>
+    <h1 class="hero-title">
+      <span class="line"><span class="word">Describe</span> <span class="word">it.</span></span>
+      <span class="line"><span class="word">Watch</span> <span class="word">it</span> <span class="word serif">rise.</span></span>
+    </h1>
+    <p class="hero-sub">One sentence becomes a floor plan, a live 3D model, construction drawings, a costed bill of quantities and photographs of a home that doesn’t exist yet.</p>
+    <div class="hero-cta">
+      <button class="btn btn-ivory magnetic" data-tour-start><span class="play">▶</span> Take the guided tour</button>
+      <a class="btn btn-line magnetic" href="#playground">Try it now</a>
+    </div>
+  </div>
+
+  <div class="hero-foot">
+    <div class="hf"><b>01</b><span>Plan</span><small>from a sentence</small></div>
+    <div class="hf"><b>02</b><span>Model</span><small>3D · CAD · cost</small></div>
+    <div class="hf"><b>03</b><span>Photograph</span><small>before you build</small></div>
+    <a class="scroll-cue" href="#story" aria-label="Scroll to the story"><span></span>Scroll</a>
+  </div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<section class="marquee" aria-label="Example prompts">
+  <div class="marquee-row"><div class="marquee-track">
+    <span>“a courtyard house in Jaipur”</span><span>“add a pool”</span><span>“make the kitchen bigger”</span><span>“plant mango trees along the back fence”</span><span>“what will this cost in Pune?”</span><span>“turn my sketch into a plan”</span><span>“show me the front at dusk”</span><span>“check it against local setbacks”</span>
+  </div></div>
+  <div class="marquee-row reverse"><div class="marquee-track">
+    <span>Floor plans</span><span>Live 3D</span><span>Elevations</span><span>Sections</span><span>DXF for AutoCAD</span><span>PDF sheet set</span><span>Bill of quantities</span><span>Design review</span><span>Photoreal views</span><span>Google Maps plot</span>
+  </div></div>
+</section>
+
+<!-- ============ STORY (scroll-driven 3D) ============ -->
+<section class="story" id="story">
+  <div class="stage">
+    <canvas id="scene" aria-label="A house being designed and built in 3D as you scroll"></canvas>
+    <div class="scene-fallback" hidden>3D needs WebGL. Scroll on to read the story.</div>
+    <div class="labels" aria-hidden="true"></div>
+    <div class="act" aria-hidden="true"><div><small>ACT I</small><h3>The <em>land.</em></h3></div></div>
+
+    <div class="hud hud-chapter" aria-hidden="true"><b>01</b><span>/ 07</span></div>
+    <ol class="hud-rail" aria-hidden="true">
+      <li>Plot</li><li>Prompt</li><li>Plan</li><li>Walls</li><li>Roof</li><li>Garden</li><li>Light</li>
+    </ol>
+
+    <div class="hud hud-geo" aria-hidden="true">
+      <div class="mono">📍 12.9716° N, 77.5946° E</div>
+      <div>Plot <b>18 × 26 m</b> · 468 m²</div>
+      <div>Setbacks <b>3 m front</b> · 1.5 m sides</div>
+    </div>
+
+    <div class="hud hud-chat" aria-hidden="true">
+      <div class="msg user"><span class="typed" data-full="A 2-storey modern home on my plot: 3 bedrooms, an open kitchen, a study, a pool and lots of trees."></span></div>
+      <div class="msg ai">
+        <div class="ai-head"><span class="spark">✦</span> Gemini · structured output</div>
+        <pre class="json"></pre>
+      </div>
+    </div>
+
+    <div class="hud hud-stats" aria-hidden="true">
+      <div><small>Built-up</small><b data-stat="area">0</b><i>m²</i></div>
+      <div><small>Walls</small><b data-stat="walls">0</b></div>
+      <div><small>Openings</small><b data-stat="openings">0</b></div>
+      <div><small>Trees</small><b data-stat="trees">0</b></div>
+      <div><small>Estimate</small><b data-stat="cost">₹0</b><i>L</i></div>
+    </div>
+
+    <div class="hud hud-time" aria-hidden="true">
+      <svg viewBox="0 0 120 64"><path d="M8 58 A52 52 0 0 1 112 58" fill="none" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 4"/><circle r="6" cx="8" cy="58" class="time-sun"/></svg>
+      <span class="time-label">Morning</span>
+    </div>
+  </div>
+
+  <div class="chapters">
+    <article class="chapter"><div class="card"><p class="kicker">01 · The land</p><h2>It starts with <em>your</em> plot.</h2><p>Drop a pin, search, or paste a Google Maps link, a plus code or coordinates. ArchGenerate places your site and traces the boundary.</p></div></article>
+    <article class="chapter"><div class="card"><p class="kicker">02 · The brief</p><h2>Say it in <em>plain words.</em></h2><p>No drafting skills needed. Gemini reads your brief and answers with a structured design, then every field is validated before it touches the drawing.</p></div></article>
+    <article class="chapter"><div class="card"><p class="kicker">03 · The plan</p><h2>The plan <em>draws itself.</em></h2><p>Rooms, walls, doors and windows, in real metres or feet, fitted inside your setbacks. Click anything and keep editing, by hand or by chat.</p></div></article>
+    <article class="chapter"><div class="card"><p class="kicker">04 · The model</p><h2>Walls <em>rise</em> in 3D.</h2><p>The 3D model is built from the same plan, so every change you make shows up instantly in both.</p></div></article>
+    <article class="chapter"><div class="card"><p class="kicker">05 · The envelope</p><h2>Floors, openings, <em>roof.</em></h2><p>Stack floors, cut openings, pick flat or gable roofs. Elevations, sections and a structural layout come along for free.</p></div></article>
+    <article class="chapter"><div class="card"><p class="kicker">06 · The landscape</p><h2>Then it <em>grows</em> a garden.</h2><p>Trees, lawns, hedges, beds, paths and pools. “Plant mango trees along the back fence” just works.</p></div></article>
+    <article class="chapter"><div class="card"><p class="kicker">07 · The light</p><h2>See it at <em>golden hour.</em></h2><p>Sweep the sun from morning to night, then ask for photorealistic views: street corner, aerial, garden and every room.</p></div></article>
+  </div>
+</section>
+
+<!-- ============ CAPABILITIES ============ -->
+<section class="section capabilities" id="capabilities">
+  <header class="section-head reveal">
+    <p class="eyebrow scramble" data-text="EVERYTHING IN ONE STUDIO">EVERYTHING IN ONE STUDIO</p>
+    <h2>Twelve tools. <em>One conversation.</em></h2>
+    <p>Every tool works on the same live design, so a change in chat flows through the plan, the 3D model, the drawings, the cost and the photos.</p>
+  </header>
+  <div class="cap-grid"></div>
+</section>
+
+<!-- ============ GENAI ============ -->
+<section class="section genai" id="genai">
+  <header class="section-head reveal">
+    <p class="eyebrow scramble" data-text="UNDER THE HOOD">UNDER THE HOOD</p>
+    <h2>What the AI is <em>actually</em> doing.</h2>
+    <p>Generative AI isn't just drawing pretty pictures here. One model reads, reasons, researches, draws and photographs, and the app keeps it honest.</p>
+  </header>
+
+  <div class="pipeline reveal">
+    <svg viewBox="0 0 1100 420" role="img" aria-label="Your words, sketches and map links go to Gemini, which returns structured JSON. The app validates it and builds plans, 3D, CAD, cost and photos from one drawing model.">
+      <defs>
+        <linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#5ef1ff"/><stop offset="1" stop-color="#ffb547"/></linearGradient>
+        <filter id="pglow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <g class="pipe-paths" fill="none" stroke="url(#pg)" stroke-width="2" opacity=".55">
+        <path id="pin1" d="M150 90 C260 90 280 210 380 210"/>
+        <path id="pin2" d="M150 170 C260 170 290 210 380 210"/>
+        <path id="pin3" d="M150 250 C260 250 290 210 380 210"/>
+        <path id="pin4" d="M150 330 C260 330 280 210 380 210"/>
+        <path id="pmid" d="M520 210 H640"/>
+        <path id="po1" d="M780 210 C860 210 860 60 950 60"/>
+        <path id="po2" d="M780 210 C860 210 860 120 950 120"/>
+        <path id="po3" d="M780 210 C860 210 870 180 950 180"/>
+        <path id="po4" d="M780 210 C860 210 870 240 950 240"/>
+        <path id="po5" d="M780 210 C860 210 860 300 950 300"/>
+        <path id="po6" d="M780 210 C860 210 860 360 950 360"/>
+      </g>
+      <g class="pipe-dots" fill="#fff" filter="url(#pglow)">
+        <circle r="4"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#pin1"/></animateMotion></circle>
+        <circle r="4"><animateMotion dur="2.1s" begin=".5s" repeatCount="indefinite"><mpath href="#pin2"/></animateMotion></circle>
+        <circle r="4"><animateMotion dur="2.6s" begin=".2s" repeatCount="indefinite"><mpath href="#pin3"/></animateMotion></circle>
+        <circle r="4"><animateMotion dur="2.3s" begin=".9s" repeatCount="indefinite"><mpath href="#pin4"/></animateMotion></circle>
+        <circle r="5" fill="#ffb547"><animateMotion dur="1s" repeatCount="indefinite"><mpath href="#pmid"/></animateMotion></circle>
+        <circle r="4" fill="#ffb547"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#po1"/></animateMotion></circle>
+        <circle r="4" fill="#ffb547"><animateMotion dur="2.2s" begin=".3s" repeatCount="indefinite"><mpath href="#po2"/></animateMotion></circle>
+        <circle r="4" fill="#ffb547"><animateMotion dur="1.9s" begin=".6s" repeatCount="indefinite"><mpath href="#po3"/></animateMotion></circle>
+        <circle r="4" fill="#ffb547"><animateMotion dur="2.1s" begin=".1s" repeatCount="indefinite"><mpath href="#po4"/></animateMotion></circle>
+        <circle r="4" fill="#ffb547"><animateMotion dur="2.3s" begin=".8s" repeatCount="indefinite"><mpath href="#po5"/></animateMotion></circle>
+        <circle r="4" fill="#ffb547"><animateMotion dur="2s" begin=".4s" repeatCount="indefinite"><mpath href="#po6"/></animateMotion></circle>
+      </g>
+      <g class="pipe-nodes">
+        <g transform="translate(20 66)"><rect width="130" height="48" rx="14"/><text x="65" y="30">💬 Words</text></g>
+        <g transform="translate(20 146)"><rect width="130" height="48" rx="14"/><text x="65" y="30">✏️ Sketch</text></g>
+        <g transform="translate(20 226)"><rect width="130" height="48" rx="14"/><text x="65" y="30">🎙️ Voice</text></g>
+        <g transform="translate(20 306)"><rect width="130" height="48" rx="14"/><text x="65" y="30">📍 Map link</text></g>
+
+        <g class="core" transform="translate(380 140)"><rect width="140" height="140" rx="70"/><text x="70" y="64" class="big">✦</text><text x="70" y="92">Gemini</text><text x="70" y="112" class="small">reason · draw</text></g>
+        <g class="shield" transform="translate(640 160)"><rect width="140" height="100" rx="18"/><text x="70" y="44">🛡️ Validate</text><text x="70" y="68" class="small">typed schema · units</text><text x="70" y="84" class="small">no bad geometry</text></g>
+
+        <g transform="translate(950 38)"><rect width="140" height="44" rx="12"/><text x="70" y="28">📐 Plan</text></g>
+        <g transform="translate(950 98)"><rect width="140" height="44" rx="12"/><text x="70" y="28">🧊 3D model</text></g>
+        <g transform="translate(950 158)"><rect width="140" height="44" rx="12"/><text x="70" y="28">📄 CAD · PDF</text></g>
+        <g transform="translate(950 218)"><rect width="140" height="44" rx="12"/><text x="70" y="28">⚖️ Code check</text></g>
+        <g transform="translate(950 278)"><rect width="140" height="44" rx="12"/><text x="70" y="28">💰 Cost</text></g>
+        <g transform="translate(950 338)"><rect width="140" height="44" rx="12"/><text x="70" y="28">📸 Photos</text></g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="ability-grid">
+    <div class="ability reveal"><span class="num">01</span><h3>Language → structure</h3><p>Your sentence becomes typed JSON: rooms, walls, openings, furniture and landscape, with real dimensions.</p><code>"rooms": [{"name":"Living","w":7,"d":4.5}]</code></div>
+    <div class="ability reveal"><span class="num">02</span><h3>Vision</h3><p>Snap a napkin sketch. The model reads lines and labels and returns a measured plan.</p><code>sketch.jpg → plan.json</code></div>
+    <div class="ability reveal"><span class="num">03</span><h3>Grounded research</h3><p>Google Search grounding finds your city's setbacks, FAR, height limits and permits, with sources you can click.</p><code>sources: 6 · confidence: cited</code></div>
+    <div class="ability reveal"><span class="num">04</span><h3>Reasoning & repair</h3><p>Compliance and design checks explain what's wrong and fix it in one click: a wider door, a bigger window, gentler stairs.</p><code>✨ Fix it → patch applied</code></div>
+    <div class="ability reveal"><span class="num">05</span><h3>Local knowledge</h3><p>Construction rates for your city and currency fill a full bill of quantities.</p><code>₹ · $ · £ · € · AED · A$ · C$ · S$</code></div>
+    <div class="ability reveal"><span class="num">06</span><h3>Image generation</h3><p>Your 3D views, elevations and a written spec are sent together, so the photos match your design instead of a random house.</p><code>refs: 3d + elevation + spec</code></div>
+  </div>
+</section>
+
+<!-- ============ PLAYGROUND ============ -->
+<section class="section playground" id="playground">
+  <header class="section-head reveal">
+    <p class="eyebrow scramble" data-text="YOUR TURN">YOUR TURN</p>
+    <h2>Type a house. <em>Watch it draw.</em></h2>
+    <p>A tiny layout engine running in your browser, no key needed. The real app does far more with Gemini.</p>
+  </header>
+
+  <div class="pg reveal">
+    <form class="pg-form" autocomplete="off">
+      <span class="pg-spark">✦</span>
+      <input id="pg-input" type="text" aria-label="Describe a house" value="3 bedroom 2 storey house with a study, pool and garden on a 14 x 22 m plot">
+      <button class="btn btn-primary magnetic" type="submit">Generate</button>
+    </form>
+    <div class="pg-chips">
+      <button type="button">2 bed cottage with a big kitchen on 10 x 16</button>
+      <button type="button">4 bedroom villa, 2 floors, pool, garage on 18 x 28</button>
+      <button type="button">studio with office and garden on 8 x 12</button>
+      <button type="button">5 bedroom family home, 3 storeys, gym, 15 x 25 m</button>
+    </div>
+    <div class="pg-body">
+      <div class="pg-log mono" aria-live="polite"></div>
+      <div class="pg-plans"></div>
+      <div class="pg-stats"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REVEAL ============ -->
+<section class="section reveal-sec" id="photos">
+  <header class="section-head reveal">
+    <p class="eyebrow scramble" data-text="PHOTOS STUDIO">PHOTOS STUDIO</p>
+    <h2>From drawing to <em>photograph.</em></h2>
+    <p>Drag across. Same house, same windows, same roof. Then change the light.</p>
+  </header>
+  <div class="compare reveal" tabindex="0" role="slider" aria-label="Compare drawing and photo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+    <div class="compare-photo"></div>
+    <div class="compare-draw"></div>
+    <div class="compare-handle"><span>⟷</span></div>
+    <span class="compare-tag left">Elevation A-201</span><span class="compare-tag right">Photo · AI</span>
+  </div>
+  <div class="time-chips reveal">
+    <button type="button" data-time="morning">🌅 Morning</button>
+    <button type="button" data-time="noon">☀️ Midday</button>
+    <button type="button" data-time="golden" class="on">🌇 Golden hour</button>
+    <button type="button" data-time="dusk">🌆 Dusk</button>
+    <button type="button" data-time="night">🌙 Night</button>
+  </div>
+</section>
+
+<!-- ============ GET STARTED ============ -->
+<section class="section start" id="start">
+  <header class="section-head reveal">
+    <p class="eyebrow scramble" data-text="RUN IT YOURSELF">RUN IT YOURSELF</p>
+    <h2>Four commands to <em>your own studio.</em></h2>
+    <p>Bring a free Gemini API key. Everything else runs on your machine with Docker.</p>
+  </header>
+  <div class="terminal reveal">
+    <div class="term-bar"><i></i><i></i><i></i><span>zsh — archgenerate</span><button type="button" class="copy">Copy</button></div>
+    <pre class="term-body mono"></pre>
+  </div>
+  <div class="stack reveal">
+    <span>React</span><span>Three.js</span><span>FastAPI</span><span>Pydantic</span><span>Google Gemini</span><span>Leaflet</span><span>Google Maps</span><span>jsPDF</span><span>DXF</span><span>Docker</span>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="cta" id="cta">
+  <div class="cta-glow" aria-hidden="true"></div>
+  <h2 class="reveal">Build something<br><em>you can live in.</em></h2>
+  <div class="hero-cta reveal">
+    <a class="btn btn-primary btn-xl magnetic" href="https://github.com/Subhagatoadak/ArchGenerate" target="_blank" rel="noopener">★ Star on GitHub</a>
+    <button class="btn btn-ghost btn-xl magnetic" data-tour-start>Replay the tour</button>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div><b>ArchGenerate</b> · an AI architect that speaks human.</div>
+  <div class="fine">AI-generated designs, rules and costs are a starting point for ideas. Always have a licensed architect and structural engineer check them before you build.</div>
+  <div class="fine"><a href="https://github.com/Subhagatoadak/ArchGenerate" target="_blank" rel="noopener">Source on GitHub</a> · <a href="https://github.com/archgenerate" target="_blank" rel="noopener">archgenerate</a></div>
+</footer>
+
+<!-- ============ AGENT ============ -->
+<aside class="agent" id="agent" aria-label="Arc, your tour guide">
+  <div class="agent-bubble" role="status" aria-live="polite">
+    <div class="agent-name">Arc <small>AI guide</small></div>
+    <p class="agent-text">Hi, I'm Arc. Double-click me to transform, or let me show you how a home gets made from one sentence.</p>
+    <div class="agent-actions">
+      <button type="button" class="chip primary" data-tour-start>▶ Start tour</button>
+      <button type="button" class="chip" data-agent-ask>Ask me</button>
+      <button type="button" class="chip tour-only" data-tour-next>Next ›</button>
+      <button type="button" class="chip tour-only" data-tour-stop>Stop</button>
+      <button type="button" class="chip icon" data-voice title="Read aloud" aria-label="Read aloud" aria-pressed="false">🔇</button>
+    </div>
+    <form class="agent-ask" hidden><input type="text" placeholder="Ask about cost, 3D, photos, CAD…" aria-label="Ask Arc"><button class="chip primary" type="submit">↵</button></form>
+    <div class="tour-progress"><span></span></div>
+  </div>
+  <button type="button" class="agent-avatar" aria-label="Talk to Arc. Double-click to transform." title="Double-click to transform">
+    <svg viewBox="0 0 120 140" class="bot" aria-hidden="true">
+      <defs>
+        <linearGradient id="botHead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d4ee"/></linearGradient>
+        <linearGradient id="botBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2fb"/><stop offset="1" stop-color="#aab8dc"/></linearGradient>
+        <radialGradient id="botJet"><stop offset="0" stop-color="#ffd38a"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+        <filter id="eyeGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <ellipse class="bot-shadow" cx="60" cy="134" rx="24" ry="4.5" fill="#000" opacity=".35"/>
+      <g class="bot-float">
+        <ellipse class="bot-jet" cx="60" cy="122" rx="14" ry="9" fill="url(#botJet)"/>
+        <line x1="60" y1="24" x2="60" y2="12" stroke="#c9d4ee" stroke-width="3" stroke-linecap="round"/>
+        <circle class="bot-bulb" cx="60" cy="9" r="5" fill="#ffb547"/>
+        <rect x="11" y="44" width="10" height="22" rx="5" fill="#aab8dc"/>
+        <rect x="99" y="44" width="10" height="22" rx="5" fill="#aab8dc"/>
+        <rect x="18" y="22" width="84" height="66" rx="28" fill="url(#botHead)"/>
+        <path d="M30 30 Q60 18 90 30" stroke="#5ef1ff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/>
+        <rect x="27" y="38" width="66" height="38" rx="18" fill="#0b1430"/>
+        <g class="bot-eyes" filter="url(#eyeGlow)">
+          <rect class="bot-eye" x="40" y="49" width="12" height="15" rx="6" fill="#5ef1ff"/>
+          <rect class="bot-eye" x="68" y="49" width="12" height="15" rx="6" fill="#5ef1ff"/>
+        </g>
+        <path class="bot-mouth" d="M53 69 Q60 73 67 69" stroke="#5ef1ff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <rect x="36" y="90" width="48" height="30" rx="14" fill="url(#botBody)"/>
+        <path d="M51 112 V103 L60 96 L69 103 V112 Z" fill="none" stroke="#ff8a3d" stroke-width="2.4" stroke-linejoin="round"/>
+        <g class="bot-arm"><rect x="80" y="96" width="32" height="9" rx="4.5" fill="#4c8dff"/><rect x="80" y="96" width="9" height="9" rx="4.5" fill="#2b5fcf"/></g>
+      </g>
+    </svg>
+    <span class="agent-ping"></span>
+  </button>
+</aside>
+
+</body>
+</html>
